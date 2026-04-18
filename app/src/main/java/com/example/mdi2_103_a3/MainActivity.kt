@@ -13,18 +13,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +55,7 @@ fun RestaurantScreen(){
     val seatedHistory = remember { mutableStateListOf<String>() }
     var customerName by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("Welcome!") }
+    val customerTimes = remember { mutableStateMapOf<String, String>() }
 
     //Challenge 3
     Column(
@@ -78,7 +83,14 @@ fun RestaurantScreen(){
         Button(
             onClick = {
                 if (customerName.isNotBlank()){
+                    val newCustomer = customerName
+                    val currentTime = LocalTime.now()
+                        .format(DateTimeFormatter.ofPattern("hh:mm a"))
+
                     waitingList.add(customerName)
+
+                    customerTimes[newCustomer] = currentTime
+
                     message = "$customerName added to waiting list"
                     customerName = ""
                 } else {
@@ -118,7 +130,75 @@ fun RestaurantScreen(){
         ) {
             Text("Seat Next Customer")
         }
+
+        //Challenge 1 Session 4
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Message: $message")
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            //Challenge 2 Session 4
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text("Waiting List (Queue)")
+                Spacer(modifier = Modifier.height(8.dp))
+
+                //Challenge 3 Session 4
+                if (waitingList.isNotEmpty()){
+                    waitingList.forEachIndexed { index, customer ->
+                            Text("${index + 1}. $customer")
+                    }
+                }
+                else {
+                    Text("No customers waiting")
+                }
+            }
+        }
+        //Challenge 4 Session 4
+        Spacer(modifier = Modifier.height(16.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text("Seated History (Stack)")
+                Spacer(modifier = Modifier.height(8.dp))
+
+                //Challenge 5 Session 4
+                if(seatedHistory.isNotEmpty()){
+                    seatedHistory.reversed().forEach { customer -> Text("- $customer") }
+                }
+                else{
+                    Text("No customers seated yet")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Customer Arrival Times (HashMap)")
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if(customerTimes.isEmpty()){
+                    Text("No customer data yet")
+                }
+                else {
+                    customerTimes.forEach { (customer, time) ->
+                        Text("$customer - Arrived at: $time")
+                    }
+                }
+            }
+        }
     }
+
 }
 
 //Challenge 1
